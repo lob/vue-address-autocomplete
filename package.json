@@ -22,7 +22,7 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "test": "vitest",
+    "test": "vitest --coverage --coverage.reporter=text --coverage.reporter=lcov --coverage.reportsDirectory=coverage",
     "coverage": "vitest run --coverage"
   },
   "repository": {
