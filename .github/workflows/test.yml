@@ -52,7 +52,7 @@ jobs:
     #     path-to-lcov: ./coverage/lcov.info
 
     - name: Diff coverage (report only)
-      if: ${{ !cancelled() && matrix.node == 24 && github.ref_type == 'branch' && github.ref_name != github.event.repository.default_branch && hashFiles('coverage/lcov.info') != '' }}
+      if: ${{ success() && matrix.node == 24 && github.ref_type == 'branch' && github.ref_name !=github.event.repository.default_branch && hashFiles('coverage/lcov.info') != '' }}
       continue-on-error: true
       env:
         DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
