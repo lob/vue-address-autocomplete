@@ -11,6 +11,8 @@ jobs:
         node: [20, 22, 24]
     steps:
     - uses: actions/checkout@v2
+      with:
+        fetch-depth: ${{ github.ref_type == 'branch' && github.ref_name != github.event.repository.default_branch && matrix.node == 24 && '0' || '1' }} # full history only where diff-coverage runs
     - name: Setup
       uses: actions/setup-node@v2
       with:
@@ -48,3 +50,14 @@ jobs:
     #   with:
     #     github-token: ${{ secrets.GITHUB_TOKEN }}
     #     path-to-lcov: ./coverage/lcov.info
+
+    - name: Diff coverage (report only)
+      if: ${{ success() && matrix.node == 24 && github.ref_type == 'branch' && github.ref_name !=github.event.repository.default_branch && hashFiles('coverage/lcov.info') != '' }}
+      continue-on-error: true
+      env:
+        DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+      # this workflow runs on branch pushes only, so diff against the default branch
+      run: |
+        pip install --quiet diff-cover==12.0.0
+        diff-cover coverage/lcov.info --compare-branch="origin/$DEFAULT_BRANCH" --format markdown:diff-coverage.md
+        cat diff-coverage.md >> "$GITHUB_STEP_SUMMARY"
