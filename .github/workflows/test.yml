@@ -34,10 +34,10 @@ jobs:
     - name: Diff coverage (report only)
       if: ${{ !cancelled() && matrix.node == 24 && github.ref_type == 'branch' && github.ref_name != github.event.repository.default_branch && hashFiles('coverage/lcov.info') != '' }}
       continue-on-error: true
-      uses: lob/github-actions/actions/diff-coverage@172c54ecee269bbf9b6db8e02f792e432292d604 # lob/github-actions#162
-      with:
-        # this workflow runs on branch pushes only, so diff against the default branch
-        base-sha: origin/${{ github.event.repository.default_branch }}
-        lcov: coverage/lcov.info
-        threshold: 80
-        mode: report
+      env:
+        DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+      # this workflow runs on branch pushes only, so diff against the default branch
+      run: |
+        pip install --quiet diff-cover==12.0.0
+        diff-cover coverage/lcov.info --compare-branch="origin/$DEFAULT_BRANCH" --format markdown:diff-coverage.md
+        cat diff-coverage.md >> "$GITHUB_STEP_SUMMARY"
