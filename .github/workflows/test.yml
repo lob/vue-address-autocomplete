@@ -20,7 +20,7 @@ jobs:
     - name: Install Dependencies
       run: npm install
     - name: Run tests
-      run: npm run test
+      run: npm run test -- --reporter=default --reporter=junit --outputFile.junit=reports/junit.xml
 
     - name: Upload coverage artifact
       if: ${{ !cancelled() && hashFiles('coverage/lcov.info') != '' && ((github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository) || (github.event_name == 'push' && github.ref_type == 'branch')) && matrix.node == 24 }}
@@ -31,6 +31,16 @@ jobs:
         path: coverage/lcov.info
         if-no-files-found: error
         retention-days: 1
+
+    - name: Upload JUnit results
+      if: ${{ !cancelled() && hashFiles('reports/junit.xml') != '' && ((github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository) || (github.event_name == 'push' && github.ref_type == 'branch')) && matrix.node == 24 }}
+      continue-on-error: true
+      uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+      with:
+        name: test-results
+        path: reports/junit.xml
+        if-no-files-found: warn
+        retention-days: 3
     # - name: Coverage
     #   run: npm run test-lcov
     # - name: Coveralls
